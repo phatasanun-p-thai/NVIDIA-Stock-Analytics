@@ -1,6 +1,8 @@
-# NVIDIA Stock Analytics Dashboard
+# NVDA Insight – Financial Intelligence Dashboard
 
 Dashboard วิเคราะห์หุ้น NVIDIA (NASDAQ: NVDA) ด้วย Streamlit และ Python ใช้ **ข้อมูลจริงจาก Yahoo Finance** และ **ข่าวจริงจาก GDELT DOC 2.0 API** ไม่มีการสร้างข้อมูลจำลองเพื่อแสดงผลวิเคราะห์
+
+UI แบบ Dark Premium ใช้ NVIDIA Green เป็นสีหลัก มี Sidebar แบบกลุ่มเมนู พร้อม KPI Cards, Market Trend และ Latest News Preview ในหน้า Overview
 
 เหมาะสำหรับนำเสนอรายวิชา Data Visualization เพราะแสดงที่มาข้อมูล วิธีคำนวณ ผลลัพธ์ และข้อจำกัดของแต่ละการวิเคราะห์อย่างชัดเจน
 
@@ -10,8 +12,8 @@ Dashboard วิเคราะห์หุ้น NVIDIA (NASDAQ: NVDA) ด้�
 
 | หน้า | รายละเอียด |
 |---|---|
-| Overview | ราคาล่าสุด, ราคาปิด, เปลี่ยนแปลงรายวัน, ปริมาณการซื้อขาย, High/Low, RSI14, Market Trend พร้อมเกณฑ์ตัดสิน |
-| Stock Price Analysis | Candlestick, Line, Bar, Scatter, SMA toggle, Volume subplot, Zoom/Pan/Hover, เลือกช่วงเวลาและวันที่ |
+| Overview | Latest Price, Daily Change, Trading Volume, 52-Week High/Low, RSI14, Price + SMA20/50/200, Volume, Market Trend, Latest News Preview |
+| Stock Price Analysis | เปลี่ยนรูปแบบกราฟได้ 4 แบบ (Candlestick / Line / Bar / Scatter) พร้อม SMA toggle, Volume subplot, Zoom/Pan/Hover, เลือกช่วงเวลาและวันที่ |
 | Technical Analysis | SMA20/50/200, EMA12/26, RSI14, MACD/Signal/Hist, Daily Return, Rolling Volatility พร้อมคำอธิบายและข้อจำกัด |
 | Global News Intelligence | GDELT DOC API, 10 หัวข้อข่าว, Keyword, ช่วงเวลา, de-duplication, link ต้นฉบับ ประเทศและสำนักข่าว |
 | Sentiment Analysis | VADER (headline ภาษาอังกฤษ), Pie/Bar/Timeline, ตารางคะแนน, ตัดข่าวที่ไม่ได้คะแนนออกจากสัดส่วน |
@@ -95,8 +97,11 @@ nvidia_stock_dashboard/
 ├── app.py                          # ตัวเริ่มต้นหลัก + navigation
 ├── requirements.txt
 ├── README.md
+├── .streamlit/
+│   └── config.toml                 # Dark theme ของ Streamlit
 ├── assets/
-│   └── logo.png
+│   ├── logo.png
+│   └── styles.css                  # Premium dark theme CSS
 ├── pages/
 │   ├── 1_Overview.py
 │   ├── 2_Stock_Analysis.py

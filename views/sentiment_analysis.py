@@ -21,8 +21,12 @@ def _as_datetime(value):
 
 
 def render() -> None:
-    st.title("Sentiment Analysis — ข่าว NVDA")
-    st.caption("คะแนนจาก headline ภาษาอังกฤษด้วย VADER · ไม่นำข่าวที่ไม่ได้คะแนนมารวมสัดส่วน")
+    ui.page_header(
+        "INTELLIGENCE",
+        "Sentiment Analysis",
+        "คะแนนจาก headline ภาษาอังกฤษด้วย VADER · ไม่นำข่าวที่ไม่ได้คะแนนมารวมสัดส่วน",
+        ticker="VADER · EN",
+    )
 
     topics, timespan, keyword, limit = news_common.news_controls()
     articles = news_common.load_news(topics, timespan, keyword, limit)
@@ -97,6 +101,13 @@ def render() -> None:
             )
         fig.add_hline(y=0, line_color=ui.MUTED)
         fig.update_layout(yaxis_title="VADER compound", xaxis_title="เวลาที่พบข่าว")
+        times = [
+            _as_datetime(a.get("published") or a.get("seendate"))
+            for a in scoped
+            if _as_datetime(a.get("published") or a.get("seendate")) is not None
+        ]
+        if times:
+            ui.set_date_range(fig, pd.DatetimeIndex(times))
         ui.show_plot(fig, height=400)
     else:
         st.info("ข่าวชุดนี้ไม่มีข้อมูลเวลา จึงไม่สามารถแสดง Timeline ได้")

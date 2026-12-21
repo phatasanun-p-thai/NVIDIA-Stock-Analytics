@@ -29,8 +29,12 @@ def _confusion_figure(matrix) -> go.Figure:
 
 
 def render() -> None:
-    st.title("Prediction & Machine Learning")
-    st.caption(" Logistic Regression จำแนกทิศทางCloseวันถัดไป · แบ่ง Train/Test ตามลำดับเวลา")
+    ui.page_header(
+        "MACHINE LEARNING",
+        "Prediction & Machine Learning",
+        "Logistic Regression จำแนกทิศทาง Close วันถัดไป · แบ่ง Train/Test ตามลำดับเวลา",
+        ticker="MODEL LAB",
+    )
 
     try:
         history = stock_data.load_full_history()
@@ -85,6 +89,7 @@ def render() -> None:
         go.Scatter(x=y_test.index[-display_n:], y=predicted[-display_n:], name="Predicted", line={"color": "#f59e0b", "dash": "dot", "width": 1.8})
     )
     fig.update_layout(yaxis_title="Class (0 = Down/Flat, 1 = Up)")
+    ui.set_date_range(fig, y_test.index[-display_n:])
     ui.show_plot(fig, height=360)
 
     ui.section_title("ความน่าจะเป็นของการจำแนก (P(Up))")

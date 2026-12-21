@@ -12,8 +12,12 @@ from views import news_common
 
 
 def render() -> None:
-    st.title("Global News Intelligence")
-    st.caption("รวบรวมข่าวจริงจาก GDELT DOC 2.0 · ไม่ต้องใช้ API Key · กรองภาษาอังกฤษเพื่อให้ VADER ทำงานได้")
+    ui.page_header(
+        "INTELLIGENCE",
+        "Global News Intelligence",
+        "รวบรวมข่าวจริงจาก GDELT DOC 2.0 · ไม่ต้องใช้ API Key · กรองภาษาอังกฤษเพื่อให้ VADER ทำงานได้",
+        ticker="GDELT DOC API",
+    )
 
     topics, timespan, keyword, limit = news_common.news_controls()
     if ui.button("โหลดข่าวใหม่จาก GDELT", width="content"):

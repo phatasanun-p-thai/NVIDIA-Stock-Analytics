@@ -14,8 +14,12 @@ def _safe_series(data, column):
 
 
 def render() -> None:
-    st.title("Technical Analysis — NVDA")
-    st.caption("คำนวณ Indicator จากประวัติทั้งหมดก่อนตัดช่วงเวลา เพื่อป้องกันค่า NaN ช่วงเริ่มต้น")
+    ui.page_header(
+        "INDICATORS",
+        "Technical Analysis",
+        "คำนวณ Indicator จากประวัติทั้งหมดก่อนตัดช่วงเวลา เพื่อป้องกันค่า NaN ช่วงเริ่มต้น",
+        ticker="NASDAQ: NVDA",
+    )
 
     period = ui.get_period()
     try:
@@ -33,9 +37,9 @@ def render() -> None:
     ui.section_title("1) Moving Averages — SMA20 / SMA50 / SMA200 / EMA12 / EMA26")
     c1, c2, c3, c4, c5 = st.columns(5)
     options = [
-        (c1, "SMA20", "#60a5fa"),
-        (c2, "SMA50", "#f59e0b"),
-        (c3, "SMA200", "#a78bfa"),
+        (c1, "SMA20", ui.SMA20_COLOR),
+        (c2, "SMA50", ui.SMA50_COLOR),
+        (c3, "SMA200", ui.SMA200_COLOR),
         (c4, "EMA12", "#34d399"),
         (c5, "EMA26", "#f472b6"),
     ]
@@ -48,6 +52,7 @@ def render() -> None:
         if st.session_state.get(f"tech_{column}", True) and _safe_series(data, column) is not None:
             fig.add_trace(go.Scatter(x=data.index, y=data[column], name=column, line={"color": color, "width": 1.5}))
     fig.update_layout(yaxis_title="ราคา (USD)")
+    ui.set_date_range(fig, data.index)
     ui.show_plot(fig, height=420)
     with st.expander("ความหมายและวิธีอ่าน Moving Average"):
         st.write(
@@ -60,7 +65,7 @@ def render() -> None:
 
     ui.section_title("2) Momentum — RSI14 และ MACD")
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.08, row_heights=[0.45, 0.55])
-    fig.add_trace(go.Scatter(x=data.index, y=data["RSI14"], name="RSI14", line={"color": "#38bdf8"}), row=1, col=1)
+    fig.add_trace(go.Scatter(x=data.index, y=data["RSI14"], name="RSI14", line={"color": ui.SMA200_COLOR}), row=1, col=1)
     fig.add_hline(y=70, line_dash="dash", line_color=ui.NEGATIVE, row=1, col=1)
     fig.add_hline(y=30, line_dash="dash", line_color=ui.POSITIVE, row=1, col=1)
     fig.add_trace(
@@ -69,9 +74,10 @@ def render() -> None:
         col=1,
     )
     fig.add_trace(go.Scatter(x=data.index, y=data["MACD"], name="MACD", line={"color": ui.NVIDIA_GREEN}), row=2, col=1)
-    fig.add_trace(go.Scatter(x=data.index, y=data["MACD_Signal"], name="Signal", line={"color": "#f59e0b", "dash": "dot"}), row=2, col=1)
+    fig.add_trace(go.Scatter(x=data.index, y=data["MACD_Signal"], name="Signal", line={"color": ui.SMA20_COLOR, "dash": "dot"}), row=2, col=1)
     fig.update_yaxes(title_text="RSI", range=[0, 100], row=1, col=1)
     fig.update_yaxes(title_text="MACD", row=2, col=1)
+    ui.set_date_range(fig, data.index)
     ui.show_plot(fig, height=520)
     with st.expander("ความหมายและวิธีอ่าน RSI / MACD"):
         st.write(
@@ -97,6 +103,7 @@ def render() -> None:
     fig.add_hline(y=0, line_color=ui.MUTED, row=1, col=1)
     fig.update_yaxes(title_text="Return", row=1, col=1)
     fig.update_yaxes(title_text="Volatility (annualized)", row=2, col=1)
+    ui.set_date_range(fig, data.index)
     ui.show_plot(fig, height=460)
     with st.expander("ความหมายและวิธีอ่าน Return / Volatility"):
         st.write(

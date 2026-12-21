@@ -1,4 +1,4 @@
-"""Stock price analysis page with four interactive Plotly chart modes."""
+"""NVDA Insight — Stock Price Analysis with four interactive chart modes."""
 
 from __future__ import annotations
 
@@ -24,6 +24,12 @@ VALUE_COLUMNS = [
     "SMA200",
 ]
 
+MA_COLORS = {
+    "SMA20": ui.SMA20_COLOR,
+    "SMA50": ui.SMA50_COLOR,
+    "SMA200": ui.SMA200_COLOR,
+}
+
 
 def _color_by_return(data) -> np.ndarray:
     values = data["Daily Return"].fillna(0.0).to_numpy(dtype=float)
@@ -31,14 +37,14 @@ def _color_by_return(data) -> np.ndarray:
 
 
 def _add_ma_lines(fig: go.Figure, data, row: int = 1) -> None:
-    for column, color in [("SMA20", "#60a5fa"), ("SMA50", "#f59e0b"), ("SMA200", "#a78bfa")]:
+    for column, color in MA_COLORS.items():
         if st.session_state.get(f"ma_{column}", False) and data[column].notna().any():
             fig.add_trace(
                 go.Scatter(
                     x=data.index,
                     y=data[column],
                     name=column,
-                    line={"color": color, "width": 1.6},
+                    line={"color": color, "width": 1.7},
                 ),
                 row=row,
                 col=1,
@@ -57,8 +63,12 @@ def _trendline(x, y) -> Optional[tuple]:
 
 
 def render() -> None:
-    st.title("วิเคราะห์ราคาหุ้น NVDA")
-    st.caption("กราฟ Interactive รองรับ Zoom, Pan และ Hover · ข้อมูลจริงจาก Yahoo Finance")
+    ui.page_header(
+        "PRICE ACTION",
+        "Stock Price Analysis",
+        "Candlestick · Line · Bar · Scatter · Zoom/Pan/Hover พร้อม SMA และ Volume",
+        ticker="NASDAQ: NVDA",
+    )
 
     period = ui.get_period()
     try:
@@ -67,28 +77,44 @@ def render() -> None:
         st.error(f"ไม่สามารถดึงข้อมูลหุ้นได้: {exc}")
         return
 
-    with st.expander("ตัวเลือกกราฟ", expanded=True):
-        c1, c2, c3 = st.columns([1.1, 1.1, 1.4])
+    with st.expander("CHART CONTROLS", expanded=True):
+        chart_type = (
+            ui.chart_type_selector(CHART_TYPES, "nvda_chart_type", "Candlestick")
+            or "Candlestick"
+        )
+        c1, c2, c3 = st.columns([1.1, 1.1, 1.5])
         with c1:
-            chart_type = st.radio("รูปแบบกราฟ", CHART_TYPES, horizontal=True)
-        with c2:
             y_var = st.selectbox("ตัวแปรที่แสดง", VALUE_COLUMNS, index=0)
             if chart_type == "Scatter":
                 x_var = st.selectbox("แกน X", ["Date"] + VALUE_COLUMNS, index=5)
-        with c3:
+        with c2:
+            st.caption("MOVING AVERAGES")
             st.checkbox("SMA20", key="ma_SMA20")
             st.checkbox("SMA50", key="ma_SMA50")
             st.checkbox("SMA200", key="ma_SMA200")
+        with c3:
+            st.caption("DISPLAY")
             show_volume = st.checkbox("แสดง Volume ใต้กราฟ", value=True)
-
-        use_custom = st.checkbox("เลือกช่วงวันที่เอง (แทนช่วงเวลาใน Sidebar)")
-        if use_custom:
-            d1, d2 = st.columns(2)
-            start = d1.date_input("วันที่เริ่มต้น", value=full.index.min().date(), min_value=full.index.min().date(), max_value=full.index.max().date())
-            end = d2.date_input("วันที่สิ้นสุด", value=full.index.max().date(), min_value=full.index.min().date(), max_value=full.index.max().date())
-            data = full.loc[(full.index.date >= start) & (full.index.date <= end)].copy()
-        else:
-            data = full.copy()
+            use_custom = st.checkbox("เลือกช่วงวันที่เอง (แทนช่วงเวลาใน Sidebar)")
+            if use_custom:
+                d1, d2 = st.columns(2)
+                start = d1.date_input(
+                    "วันที่เริ่มต้น",
+                    value=full.index.min().date(),
+                    min_value=full.index.min().date(),
+                    max_value=full.index.max().date(),
+                )
+                end = d2.date_input(
+                    "วันที่สิ้นสุด",
+                    value=full.index.max().date(),
+                    min_value=full.index.min().date(),
+                    max_value=full.index.max().date(),
+                )
+                data = full.loc[
+                    (full.index.date >= start) & (full.index.date <= end)
+                ].copy()
+            else:
+                data = full.copy()
 
     if data.empty:
         st.warning("ไม่มีข้อมูลในช่วงวันที่ที่เลือก")
@@ -126,14 +152,23 @@ def render() -> None:
 
     elif chart_type == "Line":
         fig.add_trace(
-            go.Scatter(x=data.index, y=data[y_var], name=y_var, line={"color": ui.NVIDIA_GREEN, "width": 2}),
+            go.Scatter(
+                x=data.index,
+                y=data[y_var],
+                name=y_var,
+                line={"color": ui.NVIDIA_GREEN, "width": 2.2},
+            ),
             row=1,
             col=1,
         )
         _add_ma_lines(fig, data)
 
     elif chart_type == "Bar":
-        color = _color_by_return(data) if y_var in ["Close", "Open", "High", "Low", "Daily Return"] else ui.NVIDIA_GREEN
+        color = (
+            _color_by_return(data)
+            if y_var in ["Close", "Open", "High", "Low", "Daily Return"]
+            else ui.NVIDIA_GREEN
+        )
         fig.add_trace(
             go.Bar(x=data.index, y=data[y_var], name=y_var, marker_color=color, opacity=0.9),
             row=1,
@@ -163,7 +198,7 @@ def render() -> None:
                     "showscale": True,
                     "colorbar": {"title": "Daily Return"},
                     "size": 7,
-                    "opacity": 0.8,
+                    "opacity": 0.85,
                 },
             ),
             row=1,
@@ -200,13 +235,19 @@ def render() -> None:
         )
         fig.update_yaxes(title_text="Volume", row=2, col=1)
 
-    y_title = "ราคา (USD)" if y_var in ["Close", "Open", "High", "Low", "SMA20", "SMA50", "SMA200"] else y_var
+    y_title = (
+        "ราคา (USD)"
+        if y_var in ["Close", "Open", "High", "Low", "SMA20", "SMA50", "SMA200"]
+        else y_var
+    )
     if chart_type in ["Candlestick", "Line", "Bar"]:
         fig.update_yaxes(title_text=y_title, row=1, col=1)
-    fig.update_xaxes(title_text="วันที่", row=rows, col=1)
+    fig.update_xaxes(title_text="", row=rows, col=1)
+    if chart_type != "Scatter" or x_var == "Date":
+        ui.set_date_range(fig, data.index)
 
     ui.show_plot(fig, height=560 if rows == 2 else 460)
-    st.caption("ใช้เมนูด้านบนกราฟเพื่อ Zoom/Pan และ Reset · Hover เพื่อดู Open/High/Low/Close/Volume")
+    st.caption("Zoom/Pan ด้วยเมนูกราฟ · Hover เพื่อดู Open / High / Low / Close / Volume")
 
     with st.expander("ตารางข้อมูลย้อนหลัง 15 แถว"):
         ui.dataframe(data.tail(15))

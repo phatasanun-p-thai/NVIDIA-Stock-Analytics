@@ -253,7 +253,15 @@ section[data-testid="stSidebar"] [data-testid="stPageLink"] a[data-active="true"
 
 /* Sidebar grouped icon navigation */
 [data-testid="stSidebar"] [data-testid="stRadio"] { margin-bottom: 0.65rem; }
-[data-testid="stSidebar"] [data-testid="stRadio"] label {
+[data-testid="stSidebar"] [data-testid="stRadio"] > label {
+  font-size: 0.68rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  color: var(--nv-muted) !important;
+  text-transform: uppercase !important;
+  margin: 1.15rem 0 0.45rem 0 !important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label {
   display: flex !important;
   align-items: center;
   gap: 8px;
@@ -266,12 +274,11 @@ section[data-testid="stSidebar"] [data-testid="stPageLink"] a[data-active="true"
   white-space: pre-wrap;
   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label:hover {
   background: var(--nv-card-2) !important;
   color: var(--nv-text) !important;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] label[data-checked="true"],
-[data-testid="stSidebar"] [data-testid="stRadio"] input:checked + div {
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) {
   background: rgba(118, 185, 0, 0.14) !important;
   border-left-color: var(--nv-green) !important;
   color: var(--nv-green) !important;

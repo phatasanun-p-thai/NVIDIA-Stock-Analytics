@@ -58,9 +58,9 @@ _FALLBACK_ICONS = {
     "ภาพรวม": "◈",
     "วิเคราะห์ราคาหุ้น": "▥",
     "วิเคราะห์ทางเทคนิค": "⌁",
+    "ทำนายด้วย Machine Learning": "◇",
     "ข่าวโลก": "▤",
     "วิเคราะห์ Sentiment": "◐",
-    "ทำนายด้วย Machine Learning": "◇",
 }
 
 
@@ -93,39 +93,22 @@ def _switch_to(target: str) -> None:
 
 
 def _render_radio_nav(current_label: str) -> None:
-    """Render grouped icon navigation using radio widgets (works in every page)."""
+    """Render grouped navigation using native page links (reliable click navigation)."""
     for group_title, items in NAV_GROUPS:
-        key = "nvda_nav_" + group_title.lower().replace(" ", "_")
-        options = [f"{_FALLBACK_ICONS[label]}  {label}" for label, _, _ in items]
-        active = next(
-            (option for option, (label, _, _) in zip(options, items) if label == current_label),
-            None,
-        )
-        # Reset widget state on every page so inactive groups show no highlight.
-        st.session_state[key] = active
         st.sidebar.markdown(
             f'<div class="nav-group">{group_title}</div>', unsafe_allow_html=True
         )
-        try:
-            choice = st.sidebar.radio(
-                group_title,
-                options,
-                index=(options.index(active) if active else None),
-                key=key,
-                label_visibility="collapsed",
-            )
-        except TypeError:  # Streamlit versions without index=None
-            choice = st.sidebar.radio(
-                group_title,
-                options,
-                index=(options.index(active) if active else 0),
-                key=key,
-                label_visibility="collapsed",
-            )
-        if choice and choice != active:
-            chosen_label = choice.split("  ", 1)[-1]
-            target = next(path for label, path, _ in items if label == chosen_label)
-            _switch_to(target)
+        for label, path, _ in items:
+            icon = _FALLBACK_ICONS.get(label, "•")
+            try:
+                st.sidebar.page_link(path, label=f"{icon}  {label}")
+            except Exception:
+                if st.sidebar.button(
+                    f"{icon}  {label}",
+                    key=f"nav_{path}",
+                    use_container_width=True,
+                ):
+                    _switch_to(path)
 
 
 def render_sidebar(current_label: str) -> None:
@@ -163,9 +146,9 @@ def render_sidebar(current_label: str) -> None:
         list(stock_data.PERIOD_OPTIONS.keys()),
         key="nvda_period",
         index=3,
-        help="ใช้ร่วมกันทุกหน้า คำนวณ Indicator จากข้อมูลย้อนหลังก่อนตัดช่วงเวลา",
+        help="เลือกช่วงเวลาที่ใช้แสดงกราฟและคำนวณ Indicator",
     )
-    if button("↻  Refresh ข้อมูล", sidebar=True):
+    if button("⟳  Refresh ข้อมูล", sidebar=True):
         stock_data.clear_cache()
         st.rerun()
 
@@ -179,7 +162,7 @@ def render_sidebar(current_label: str) -> None:
     except Exception as exc:
         status = f'<div class="sidebar-status">API unavailable<br>{str(exc)[:90]}</div>'
     st.sidebar.markdown(status, unsafe_allow_html=True)
-    st.sidebar.caption(f"อัปเดตหน้า: {stock_data.now_string()}")
+    st.sidebar.caption(f"อัปเดตล่าสุด: {stock_data.now_string()}")
 
 
 def get_period() -> str:
@@ -215,7 +198,7 @@ def kpi_card(
     value: str,
     delta: str = "",
     color: str = TEXT,
-    icon: str = "◆",
+    icon: str = "■",
 ) -> None:
     st.markdown(
         f"""
@@ -262,14 +245,14 @@ def format_number(value, digits: int = 2) -> str:
     try:
         return f"{float(value):,.{digits}f}"
     except (TypeError, ValueError):
-        return "—"
+        return "N/A"
 
 
 def format_pct(value, digits: int = 2) -> str:
     try:
         return f"{float(value):+.{digits}f}%"
     except (TypeError, ValueError):
-        return "—"
+        return "N/A"
 
 
 def chart_config() -> Dict[str, object]:

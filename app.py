@@ -16,7 +16,7 @@ from views import (
     global_news,
 )
 
-ui.configure("NVDA Insight – Market Overview")
+ui.configure("NVDA Insight — Market Overview")
 ui.render_sidebar("ภาพรวม")
 
 RENDERERS = {
